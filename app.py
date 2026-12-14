@@ -13,7 +13,7 @@ st.set_page_config(
 
 
 def load_artifacts():
-    """Load model and scaler with fallback for legacy model filename."""
+    """Load the trained model and its scaler, or (None, None) if missing."""
     scaler_path = pathlib.Path("scaler.pkl")
     if not scaler_path.exists():
         return None, None
@@ -21,10 +21,9 @@ def load_artifacts():
     scaler = joblib.load(scaler_path)
 
     model_path = pathlib.Path("model.pkl")
-    if model_path.exists():
-        model = joblib.load(model_path)
-    else:
-        model = joblib.load("crime_model.pkl")
+    if not model_path.exists():
+        return None, None
+    model = joblib.load(model_path)
 
     return model, scaler
 
@@ -33,7 +32,7 @@ model, scaler = load_artifacts()
 
 if model is None or scaler is None:
     st.warning(
-        "Model files not found. Add scaler.pkl and either model.pkl or crime_model.pkl "
+        "Model files not found. Add model.pkl and scaler.pkl "
         "to this project folder to enable predictions."
     )
 
